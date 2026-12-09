@@ -195,16 +195,6 @@ const brandCatalog: BrandInfo[] = [
     exampleSerial: '',
   },
   {
-    key: 'hotpoint',
-    name: 'Hotpoint',
-    slug: 'hotpoint',
-    category: 'appliance',
-    description: '',
-    serialLocation: 'Inside the door, on the back, or behind the kick plate.',
-    exampleSerial: '',
-    relatedBrands: ['GE'],
-  },
-  {
     key: 'samsung',
     name: 'Samsung',
     slug: 'samsung',
@@ -367,12 +357,18 @@ export function brandHeading(brand: BrandInfo): string {
     : `${brand.name} Serial Number Date Guide`
 }
 
+// Search Console (Sep 28 - Dec 7, 2026): visitors to these two pages search for "lookup", not "decoder".
+const titleOverrides: Partial<Record<BrandKey,string>> = {
+  lg: 'LG Serial Number Lookup & Decoder: Age and Date',
+  whirlpool: 'Whirlpool Serial Number Lookup & Decoder: Age and Date',
+}
+
 export function brandMetadata(brand: BrandInfo) {
   const automated = automaticBrands.includes(brand.key)
   const url = `/${brand.slug}-serial-number-decoder/`
-  const title = automated
+  const title = titleOverrides[brand.key] ?? (automated
     ? `${brand.name} Serial Number Decoder: Age & Date Lookup`
-    : `${brand.name} Serial Number: Find the Manufacture Date`
+    : `${brand.name} Serial Number: Find the Manufacture Date`)
   const description = `Find the manufacture date and age from a ${brand.name} serial number. Supported date-code formats, worked examples, limits and manufacturer references.`
   return {
     title: { absolute: title },

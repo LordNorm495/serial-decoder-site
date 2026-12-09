@@ -30,17 +30,74 @@ const cases: Record<string, Case> = {
   answer: 'No. Keep manufacture date, installation date and any registration record in separate fields. Use the applicable manufacturer warranty and support response to establish coverage; this calculator does not decide warranty eligibility.'
  },
  whirlpool: {
-  heading: 'Whirlpool: resolve the product family before the decade',
-  parts: [['M', 'Dryer factory prefix'], ['8', 'Year ending in 8'], ['25', 'Production week 25'], ['10000', 'Unit sequence']],
-  intro: 'The cited dryer service manual illustrates M82510000 as a 2018 example. A single year digit in an unknown unit does not independently establish the decade. That is why the calculator leaves a single year and age blank when multiple years fit.',
+  heading: 'Whirlpool: find the plant prefix, then the year and week',
+  parts: [['C', 'Plant: Clyde, OH (washers)'], ['8', 'Year ending in 8'], ['25', 'Production week 25'], ['10000', 'Unit sequence']],
+  intro: 'Whirlpool’s front-load washer manual prints C 8 25 10000 and gives 8 = 2018 and 9 = 2019. The dryer manual prints the same layout with M for Marion, and the dishwasher manual with F for Findlay. A single year digit on an unknown unit does not establish the decade, which is why the calculator lists possible years and leaves the age blank when more than one fits.',
   rows: [
-   ['M82510000', 'Selected dryer format', 'M is followed by a year digit and two week digits. The model and records must resolve the decade.'],
-   ['TF82510000', 'Selected all-in-one format', 'TF is a two-letter prefix, so the year digit moves one position to the right.'],
-   ['D74703117', 'Selected wall-oven format', 'The year ends in 7 and the week is 47. Do not apply a dryer model assumption to an oven.'],
+   ['C82510000', 'Front-load washer, week 25, year ending in 8', 'The manual’s example is 2018. On an older washer the same digit is 2008.'],
+   ['M82510000', 'Front-load dryer, week 25, year ending in 8', 'M is the Marion plant. The dryer manual identifies this example as 2018.'],
+   ['FX2510000', 'Dishwasher, week 25 of 2020', 'The dishwasher manual lists X = 2020, A = 2021 and B = 2022. Other letters are not calculated.'],
+   ['TF82510000', 'All-in-one washer/dryer, week 25, year ending in 8', 'TF is a two-letter prefix, so the year digit moves one position to the right.'],
+   ['D74703117', 'Wall oven, week 47, year ending in 7', 'Do not apply a dryer model assumption to an oven.'],
+   ['M89910000', 'Rejected by this tool', '99 is not a production week. Check the transcription.'],
   ],
-  next: 'Start with the full model, including its suffix, and identify whether the appliance is a dryer, wall oven or all-in-one washer-dryer. Match that product to the separate service manual below. Use an original purchase or installation record to narrow the decade, then ask Whirlpool if more than one year remains plausible. A purchase date alone is not a manufacture date.',
+  next: 'Identify the appliance type first and match it to its row in the table above. Use an original purchase or installation record to narrow the decade, then ask Whirlpool if more than one year remains plausible. A purchase date alone is not a manufacture date.',
   question: 'Why is my Whirlpool refrigerator serial not supported?',
-  answer: 'These documented examples cover specific laundry and cooking products. A familiar brand name is not enough to transfer their date rules to a refrigerator, a letter-year code or an older Maytag label. Preserve the complete label and use model-specific manufacturer support.'
+  answer: 'Whirlpool’s side-by-side refrigerator manual explains the model number but not the serial number, and no other Whirlpool document for refrigerator serials has been found. A familiar brand name is not enough to transfer the laundry rule to a refrigerator. Preserve the complete label and use model-specific manufacturer support.'
+ },
+ maytag: {
+  heading: 'Maytag: read the plant letter before the year',
+  parts: [['M', 'Plant: Marion, OH (dryers)'], ['8', 'Year ending in 8'], ['25', 'Production week 25'], ['10000', 'Unit sequence']],
+  intro: 'The Whirlpool & Maytag front-load dryer manual prints M 8 25 10000 and gives 8 = 2018 and 9 = 2019. The matching washer manual prints C 8 25 10000 for the Clyde plant. Those are the two Maytag layouts this page calculates.',
+  rows: [
+   ['M82510000', 'Front-load dryer, week 25, year ending in 8', 'The manual’s example is 2018. Confirm the decade from the model or a receipt.'],
+   ['C92510000', 'Front-load washer, week 25, year ending in 9', 'The washer manual gives 9 = 2019.'],
+   ['F82510000', 'Rejected on this page', 'The dishwasher manual that documents the F prefix names Whirlpool and Amana, not Maytag.'],
+   ['19346732EG', 'Rejected by this tool', 'This shape does not fit the documented layout, and no Maytag document for it has been found.'],
+  ],
+  next: 'Check that the model number starts with M and that the appliance is a front-load washer or dryer. If the tool lists two possible years, the model’s introduction year and your purchase record will usually settle it. For any other Maytag appliance, copy the full label and ask Maytag for the manufacture date.',
+  question: 'Is the M at the start of my serial the Maytag brand?',
+  answer: 'No. In the serial number M is the Marion, Ohio plant, and Whirlpool-branded dryers built there start with M as well. The brand letter is in the model number, where M means Maytag and W means Whirlpool.'
+ },
+ daikin: {
+  heading: 'Daikin: YYMM, in Daikin’s own words',
+  parts: [['21', 'Year 2021'], ['12', 'Month: December'], ['123456', 'Unit sequence']],
+  intro: 'Daikin’s warranty certificates say the first four digits of the serial number, YYMM, indicate the manufacture date, and give 2112 as December 2021. A newer furnace certificate uses 2610 as October 2026.',
+  rows: [
+   ['2112123456', 'December 2021', 'Matches the example in Daikin’s certificates.'],
+   ['1906123456', 'June 2019', '06 is the sixth month, not the sixth week.'],
+   ['1913123456', 'Rejected by this tool', '13 cannot be a month. Recheck the label rather than reading it as a week.'],
+  ],
+  next: 'Record the manufacture month, then find the installation date separately. Daikin’s certificates start coverage at installation and only fall back to three months after manufacture when the installation date cannot be verified. Registration deadlines also run from installation.',
+  question: 'Is the serial date the start of my Daikin warranty?',
+  answer: 'Not normally. The certificates start coverage on the installation date. The manufacture date matters when installation cannot be proven, in which case Daikin counts from three months after manufacture.'
+ },
+ bryant: {
+  heading: 'Bryant: four date digits, then the plant',
+  parts: [['31', 'Fiscal week 31'], ['12', 'Year 2012'], ['U', 'Manufacturing location'], ['12345', 'Unit sequence']],
+  intro: 'Bryant’s 548J supplement prints this ten-position example and labels positions 1 and 2 as the week of manufacture on the fiscal calendar and 3 and 4 as the year, with “12” = 2012.',
+  rows: [
+   ['3112U12345', 'Week 31 of 2012', 'The example in Bryant’s supplement.'],
+   ['0106E00001', 'Week 1 of 2006', 'Leading zeros are part of the serial.'],
+   ['5512U12345', 'Rejected by this tool', '55 is not a production week.'],
+  ],
+  next: 'Write the result as a year and production week. If the outdoor unit and the furnace give different dates, keep two records. For a Bryant label that is not ten characters, keep the full serial and ask Bryant which format that model used.',
+  question: 'Does the letter in the middle tell me the year?',
+  answer: 'No. In this layout position 5 is the manufacturing location. The year is positions 3 and 4.'
+ },
+ lg: {
+  heading: 'LG: what this tool reads from the first three digits',
+  parts: [['5', 'Year ending in 5'], ['03', 'Month: March'], ['AB12345', 'Rest of the serial']],
+  intro: 'The calculator reads the first digit as the last digit of the year and the next two as the month. One digit cannot say which decade, so the result is a month with a list of possible years.',
+  rows: [
+   ['503AB12345', 'March of a year ending in 5', 'Possible years are listed from 1990 onward. The model’s launch year rules most of them out.'],
+   ['812KW00123', 'December of a year ending in 8', 'A label photo and receipt settle whether that is 2018 or 2008.'],
+   ['513AB12345', 'Rejected by this tool', '13 is not a month. Check for a misread character.'],
+   ['A03AB12345', 'Rejected by this tool', 'The date characters must be digits. This may be a product code or model number.'],
+  ],
+  next: 'Narrow the list with the model number: an appliance cannot be older than its model. Then check a receipt, installation record or the energy label. If two years are still possible, LG support can confirm with the full model and serial.',
+  question: 'Why does the result show several years?',
+  answer: 'Because one digit repeats every ten years. Picking the most recent year would make every appliance look new. The tool lists each year that fits and leaves the age blank until one is confirmed.'
  },
  trane: {
   heading: 'Trane: what the manufacturer year-code table covers',
@@ -120,7 +177,7 @@ const cases: Record<string, Case> = {
  }
 }
 
-const reviewed: Record<string,string> = { carrier:'October 21, 2026', goodman:'October 21, 2026', whirlpool:'October 21, 2026', trane:'November 16, 2026', york:'November 16, 2026', frigidaire:'November 16, 2026', samsung:'November 16, 2026', 'model-specific':'November 16, 2026' }
+const reviewed: Record<string,string> = { carrier:'October 21, 2026', goodman:'October 21, 2026', whirlpool:'December 9, 2026', maytag:'December 9, 2026', daikin:'December 9, 2026', bryant:'December 9, 2026', lg:'December 9, 2026', ge:'December 9, 2026', trane:'November 16, 2026', york:'November 16, 2026', frigidaire:'November 16, 2026', samsung:'November 16, 2026', 'model-specific':'November 16, 2026' }
 export function hasCasework(brand: BrandKey) { return guideFamilies[brand] in cases }
 export function reviewDate(brand: BrandKey) { return reviewed[guideFamilies[brand]] ?? 'September 28, 2026' }
 export default function GuideCasework({brand}:{brand:BrandKey}) {

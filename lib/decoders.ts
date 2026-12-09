@@ -19,7 +19,7 @@ export type BrandKey =
   | 'goodman' | 'amana-hvac' | 'daikin'
   | 'rheem' | 'ruud'
   | 'whirlpool' | 'kitchenaid' | 'maytag' | 'amana'
-  | 'ge' | 'hotpoint'
+  | 'ge'
   | 'samsung' | 'lg'
   | 'comfortmaker' | 'tempstar' | 'luxaire' | 'champion-hvac' | 'keeprite'
   | 'jennair' | 'kenmore' | 'roper'
@@ -38,7 +38,7 @@ const GE_YEARS: Record<string, number[]> = {
  S:[2021,2009,1997,1985,1973,1959],T:[2022,2010,1998,1986,1974,1960],V:[2023,2011,1999,1987,1975],Z:[2024,2012,2000,1988,1976],
 }
 const names: Partial<Record<BrandKey,string>> = {'amana-hvac':'Amana HVAC','amana':'Amana Appliances','ge':'GE Appliances','lg':'LG','speed-queen':'Speed Queen','american-standard':'American Standard','champion-hvac':'Champion HVAC','kitchenaid':'KitchenAid','jennair':'JennAir'}
-export const automaticBrands: BrandKey[] = ['carrier','bryant','payne','lennox','goodman','amana-hvac','daikin','rheem','ruud','heil','comfortmaker','tempstar','keeprite','ge','hotpoint','lg','bosch','whirlpool','maytag','speed-queen']
+export const automaticBrands: BrandKey[] = ['carrier','bryant','payne','lennox','goodman','amana-hvac','daikin','rheem','ruud','heil','comfortmaker','tempstar','keeprite','ge','lg','bosch','whirlpool','maytag','speed-queen']
 function label(b: BrandKey) { return names[b] || b.charAt(0).toUpperCase()+b.slice(1) }
 function blank(serial:string, brand:BrandKey, error?:string):DecodeResult {
  return {brand:label(brand),year:null,month:null,week:null,age:null,monthName:null,confidence:'low',notes:[],rawSerial:serial,error}
@@ -87,9 +87,9 @@ export function decodeByBrand(serial:string,brand:BrandKey):DecodeResult {
   if(!m)return invalid()
   return result(serial,brand,[year2(m[2])],null,Number(m[1]),[`After the plant letters: week ${m[1]}, year ${m[2]}.`, 'Supported HVAC prefix format only. Long embedded date blocks, newer numeric formats and water heaters need their own documentation.'])
  }
- if(brand==='ge'||brand==='hotpoint'){
+ if(brand==='ge'){
   if(!/^[A-Z]{2}\d{6}[A-Z]?$/.test(s)||!GE_MONTHS.includes(s[0])||!GE_YEARS[s[1]])return invalid()
-  return result(serial,brand,GE_YEARS[s[1]],GE_MONTHS.indexOf(s[0])+1,null,[`First letter ${s[0]} = month; second letter ${s[1]} = repeating year code.`, 'GE Appliances US chart. Do not apply this chart to Hotpoint products from another manufacturer or market.'])
+  return result(serial,brand,GE_YEARS[s[1]],GE_MONTHS.indexOf(s[0])+1,null,[`First letter ${s[0]} = month; second letter ${s[1]} = repeating year code.`, 'GE Appliances US chart. GE publishes it for GE-branded appliances; it is not applied to other brands here.'])
  }
  if(brand==='lg'){
   if(!/^\d{3}[A-Z0-9]{5,12}$/.test(s))return invalid()
@@ -102,10 +102,15 @@ export function decodeByBrand(serial:string,brand:BrandKey):DecodeResult {
   return result(serial,brand,[y],Number(m[1].slice(2,4)),null,['FD date code only: add the first two digits to 1920 for the supported 20–99 range.', 'Confirm very old equipment and other FD lengths with Bosch.'])
  }
  if(brand==='whirlpool'||brand==='maytag'){
-  const m=s.match(/^([A-Z]{1,2})(\d)(\d{2})(\d{5})$/)
-  if(!m)return blank(serial,brand,'The automatic tool supports only the numeric-year layout documented for selected Whirlpool/Maytag dryers, wall ovens and the TF washer/dryer. Letter-year and refrigerator formats require the model-specific guide below.')
-  if(!['M','D','TF'].includes(m[1]))return invalid()
-  return result(serial,brand,decades(m[2]).filter(y=>y>=2000),null,Number(m[3]),[`Plant ${m[1]}; year digit ${m[2]}; week ${m[3]}.`, 'M dryer, D wall-oven and TF all-in-one examples are documented; match the appliance and model manual before using this pattern.', 'A numeric year digit repeats each decade. We do not automatically select the newest candidate.'])
+  // Plants and year codes are limited to those printed in the manuals cited in guideData.ts.
+  const m=s.match(/^([A-Z]{1,2})([0-9A-Z])(\d{2})(\d{5})$/)
+  if(!m)return blank(serial,brand,'The automatic tool supports only the plant + year + week layout printed in the cited Whirlpool manuals (front-load dryers and washers, 24-inch dishwashers, wall ovens and the all-in-one washer/dryer). Other layouts and refrigerators require the model-specific guide below.')
+  const plants:Record<string,string>=brand==='maytag'?{M:'front-load dryer plant (Marion, OH)',C:'front-load washer plant (Clyde, OH)'}:{M:'front-load dryer plant (Marion, OH)',C:'front-load washer plant (Clyde, OH)',F:'dishwasher plant (Findlay, OH)',D:'wall-oven prefix',TF:'all-in-one washer/dryer prefix'}
+  if(!plants[m[1]])return invalid()
+  const dishwasherLetters:Record<string,number>={X:2020,A:2021,B:2022}
+  if(/\d/.test(m[2]))return result(serial,brand,decades(m[2]).filter(y=>y>=2000),null,Number(m[3]),[`${m[1]} = ${plants[m[1]]}; year digit ${m[2]}; week ${m[3]}.`, 'Match the appliance type and model manual before using this pattern.', 'A numeric year digit repeats each decade. We do not automatically select the newest candidate.'])
+  if(m[1]==='F'&&dishwasherLetters[m[2]])return result(serial,brand,[dishwasherLetters[m[2]]],null,Number(m[3]),[`F = ${plants.F}; year letter ${m[2]}; week ${m[3]}.`, 'Whirlpool\u2019s 2023 dishwasher manual lists X = 2020, A = 2021 and B = 2022. If the dishwasher is plainly older than that, this result does not apply: earlier letter cycles are not documented here.'])
+  return blank(serial,brand,'This year letter is not in the Whirlpool manuals cited below. Only X, A and B on F-prefix dishwashers are documented here; no date has been guessed.')
  }
  return blank(serial,brand,'A reliable automatic date is not available for this brand and product combination. Follow the model-specific verification steps in the brand guide. Your serial has not been assigned a guessed date.')
 }
