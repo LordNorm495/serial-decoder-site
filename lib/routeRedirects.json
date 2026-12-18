@@ -18,8 +18,8 @@
   "/luxaire-serial-number-decoder/": "/york-serial-number-decoder/",
   "/champion-hvac-serial-number-decoder/": "/york-serial-number-decoder/",
   "/electrolux-serial-number-decoder/": "/frigidaire-serial-number-decoder/",
-  "/jennair-serial-number-decoder/": "/kitchenaid-serial-number-decoder/",
-  "/roper-serial-number-decoder/": "/kitchenaid-serial-number-decoder/",
-  "/amana-appliances-serial-number-decoder/": "/kitchenaid-serial-number-decoder/",
-  "/kenmore-serial-number-decoder/": "/kitchenaid-serial-number-decoder/"
+  "/jennair-serial-number-decoder/": "/brands/",
+  "/roper-serial-number-decoder/": "/brands/",
+  "/amana-appliances-serial-number-decoder/": "/brands/",
+  "/kenmore-serial-number-decoder/": "/brands/"
 }

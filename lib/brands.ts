@@ -357,8 +357,11 @@ export function brandHeading(brand: BrandInfo): string {
     : `${brand.name} Serial Number Date Guide`
 }
 
-// Search Console (Sep 28 - Dec 7, 2026): visitors to these two pages search for "lookup", not "decoder".
+// Lookup title tests. Keep the same title across search and social previews.
 const titleOverrides: Partial<Record<BrandKey,string>> = {
+  ge: 'GE Serial Number Lookup & Decoder: Age and Date',
+  kitchenaid: 'KitchenAid Serial Number Lookup: Find the Manufacture Date',
+  samsung: 'Samsung Serial Number Lookup: Find the Manufacture Date',
   lg: 'LG Serial Number Lookup & Decoder: Age and Date',
   whirlpool: 'Whirlpool Serial Number Lookup & Decoder: Age and Date',
 }
